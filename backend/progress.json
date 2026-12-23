@@ -1,0 +1,34 @@
+{
+    "cutie": {
+        "practice_dates": [
+            "2026-12-23"
+        ],
+        "xp": 25,
+        "xp_events": [
+            "2026-12-23:interview",
+            "2026-12-23:grammar"
+        ],
+        "bonus_events": []
+    },
+    "kiranmaye": {
+        "practice_dates": [
+            "2026-12-23"
+        ],
+        "xp": 25,
+        "xp_events": [
+            "2026-12-23:interview",
+            "2026-12-23:grammar"
+        ],
+        "bonus_events": []
+    },
+    "vempalle kiranmaye": {
+        "practice_dates": [
+            "2026-12-23"
+        ],
+        "xp": 10,
+        "xp_events": [
+            "2026-12-23:grammar"
+        ],
+        "bonus_events": []
+    }
+}
