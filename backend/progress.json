@@ -30,5 +30,15 @@
             "2026-12-23:grammar"
         ],
         "bonus_events": []
+    },
+    "grammar": {
+        "practice_dates": [
+            "2026-12-24"
+        ],
+        "xp": 10,
+        "xp_events": [
+            "2026-12-24:grammar"
+        ],
+        "bonus_events": []
     }
 }
