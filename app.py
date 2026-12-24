@@ -5,6 +5,7 @@ from backend.progress import record_practice, get_progress
 from backend.grammar import correct_grammar, validate_sentence
 from backend.interview import get_interview_questions, evaluate_answer
 from backend.vocabulary import get_vocabulary_quiz
+from backend.voice import transcribe_audio, translate_text, generate_speech
 
 
 # =====================================================
@@ -77,6 +78,14 @@ st.markdown(
     .stFormSubmitButton > button:hover {
         box-shadow: 0 5px 20px #F15BB555;
         transform: translateY(-1px);
+    }
+
+    /* Keep every button label readable, including form submit buttons. */
+    .stFormSubmitButton > button,
+    .stButton > button {
+        color: #FFFFFF !important;
+        -webkit-text-fill-color: #FFFFFF !important;
+        opacity: 1 !important;
     }
 
     [data-testid="stSidebar"] {
@@ -237,6 +246,7 @@ page = st.sidebar.radio(
         "🎤 AI Interview",
         "🧠 Vocabulary Quiz",
         "🏆 Learning Progress",
+        "🎙️ Voice Assistant",
     ],
     key="main_navigation",
 )
@@ -774,8 +784,125 @@ elif page == "🧠 Vocabulary Quiz":
         st.info("Click 'Start Vocabulary Quiz' to begin your test.")
 
 
+
 # =====================================================
-# 11. LEARNING PROGRESS
+# 11. VOICE ASSISTANT
+# =====================================================
+
+elif page == "🎙️ Voice Assistant":
+    show_header(
+        "🎙️ Voice Assistant",
+        "Speak, convert your voice into text, translate, and listen",
+    )
+
+    st.write(
+        "Record your speech, convert it into text, edit the sentence, "
+        "translate it, and listen to the spoken version."
+    )
+
+    languages = {
+        "English": ("en-IN", "en"),
+        "Telugu": ("te-IN", "te"),
+        "Hindi": ("hi-IN", "hi"),
+        "Tamil": ("ta-IN", "ta"),
+        "Kannada": ("kn-IN", "kn"),
+    }
+
+    col1, col2 = st.columns(2)
+    with col1:
+        source_language = st.selectbox(
+            "Speech language", list(languages.keys()), index=0, key="voice_source_language"
+        )
+    with col2:
+        target_language = st.selectbox(
+            "Translate into", list(languages.keys()), index=1, key="voice_target_language"
+        )
+
+    speech_code, source_code = languages[source_language]
+    _, target_code = languages[target_language]
+
+    if "voice_text" not in st.session_state:
+        st.session_state.voice_text = ""
+    if "voice_editor" not in st.session_state:
+        st.session_state.voice_editor = st.session_state.voice_text
+    if "voice_translation" not in st.session_state:
+        st.session_state.voice_translation = ""
+
+    st.subheader("🎤 Step 1: Record your voice")
+    audio_file = st.audio_input("Click to record your speech")
+
+    if audio_file is not None:
+        st.audio(audio_file)
+        if st.button("Convert Voice to Text", key="convert_voice"):
+            with st.spinner("Converting your speech..."):
+                spoken_text, error = transcribe_audio(audio_file, speech_code)
+            if error:
+                st.error(error)
+            elif spoken_text:
+                st.session_state.voice_text = spoken_text
+                st.session_state.voice_editor = spoken_text
+                st.session_state.voice_translation = ""
+                st.success("Your speech was converted successfully!")
+                st.rerun()
+
+    st.subheader("✍️ Step 2: Review your text")
+    edited_text = st.text_area(
+        "You can edit your converted sentence here",
+        key="voice_editor",
+        height=130,
+        placeholder="Your converted speech will appear here. You can also type text.",
+    )
+    st.session_state.voice_text = edited_text
+
+    action_col1, action_col2 = st.columns(2)
+    with action_col1:
+        if st.button("🌐 Translate Text", key="translate_voice_text"):
+            if not edited_text.strip():
+                st.warning("Please record or enter some text first.")
+            else:
+                with st.spinner("Translating your text..."):
+                    translated, error = translate_text(
+                        edited_text.strip(), source_code, target_code
+                    )
+                if error:
+                    st.error(error)
+                elif translated:
+                    st.session_state.voice_translation = translated
+                    st.success("Translation completed!")
+
+    with action_col2:
+        if st.button("🔊 Speak My Text", key="speak_voice_text"):
+            if not edited_text.strip():
+                st.warning("Please record or enter some text first.")
+            else:
+                with st.spinner("Generating speech..."):
+                    audio_bytes = generate_speech(edited_text.strip(), source_code)
+                if audio_bytes:
+                    st.audio(audio_bytes, format="audio/mp3")
+                else:
+                    st.error("Could not generate speech. Please try again.")
+
+    if st.session_state.voice_translation:
+        st.subheader("🌍 Translated Text")
+        st.success(st.session_state.voice_translation)
+        if st.button("🔊 Listen to Translation", key="speak_translation"):
+            with st.spinner("Generating translated speech..."):
+                translated_audio = generate_speech(
+                    st.session_state.voice_translation, target_code
+                )
+            if translated_audio:
+                st.audio(translated_audio, format="audio/mp3")
+            else:
+                st.error("Could not generate translated speech.")
+
+    st.caption(
+        "Note: Speech recognition, translation, and text-to-speech require "
+        "an internet connection. Recognition accuracy may vary with noise and pronunciation."
+    )
+
+
+# =====================================================
+# 12. LEARNING PROGRESS
 # =====================================================
 
 elif page == "🏆 Learning Progress":
@@ -837,7 +964,7 @@ elif page == "🏆 Learning Progress":
 
 
 # =====================================================
-# 12. ONE FOOTER ONLY
+# 13. ONE FOOTER ONLY
 # =====================================================
 
 show_footer()
